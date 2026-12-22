@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BonjourNotes · 我的法文 YouTube 學習筆記本</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Noto Sans TC, Playfair Display for French flair -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F7F3EA',
+              200: '#EFE8D8',
+              300: '#E2D6BE',
+            },
+            navy: {
+              700: '#2A4365',
+              800: '#1E324D',
+              900: '#152238',
+            },
+            terracotta: {
+              50: '#FCF3F0',
+              100: '#F7E1D9',
+              500: '#C86D51',
+              600: '#B0583E',
+            },
+            sage: {
+              50: '#F2F6F3',
+              100: '#E0EBE2',
+              500: '#6B8E76',
+              600: '#55755F',
+            },
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 3D Flashcard Flip Styles */
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F7F3EA; }
+    ::-webkit-scrollbar-thumb { background: #D5C8B0; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #B8A78A; }
+
+    /* Smooth animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-cream-50 text-navy-900 font-sans min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (No alert() used!) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 bg-navy-900/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 border border-cream-200 animate-fade-in">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-terracotta-50 text-terracotta-500 flex items-center justify-center">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-navy-900">確認操作</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-navy-700/80 mb-6 leading-relaxed"></p>
+      <div class="flex gap-3 justify-end">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-cream-100 text-navy-800 hover:bg-cream-200 transition">取消</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-terracotta-500 text-white hover:bg-terracotta-600 transition shadow-sm">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header / Navigation -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-cream-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('notes')">
+          <div class="w-9 h-9 rounded-xl bg-navy-800 text-cream-50 flex items-center justify-center shadow-sm">
+            <span class="font-serif italic font-bold text-lg">B</span>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-navy-900 leading-tight flex items-center gap-1.5">
+              BonjourNotes
+              <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-cream-100 text-navy-700 border border-cream-200">法文筆記本</span>
+            </h1>
+            <p class="text-[11px] text-navy-700/60 hidden sm:block">邊看 YouTube 邊記法文 · 英文諧音與發音輔助</p>
+          </div>
+        </div>
+
+        <!-- Quick Stats & Backup (Desktop) -->
+        <div class="hidden md:flex items-center gap-2">
+          <button onclick="exportData()" class="px-3 py-1.5 rounded-xl text-xs font-medium text-navy-700 bg-cream-100 hover:bg-cream-200 border border-cream-200 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> 匯出備份
+          </button>
+          <label class="px-3 py-1.5 rounded-xl text-xs font-medium text-navy-700 bg-cream-100 hover:bg-cream-200 border border-cream-200 transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-upload"></i> 匯入
+            <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Mobile Quick Add Button -->
+        <button onclick="openAddTab()" class="md:hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-terracotta-500 text-white shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i> 記錄
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-2 -mx-1 px-1" aria-label="主要導覽">
+        <button data-tab="notes" onclick="switchTab('notes')" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-book-open"></i> 筆記庫
+          <span id="nav-count-badge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-cream-200 text-navy-800">0</span>
+        </button>
+        <button data-tab="add" onclick="openAddTab()" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i> 新增記錄
+        </button>
+        <button data-tab="games" onclick="switchTab('games')" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-gamepad"></i> 小遊戲
+        </button>
+        <button data-tab="categories" onclick="switchTab('categories')" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2">
+          <i class="fa-solid fa-tags"></i> 分類管理
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: NOTES LIBRARY (筆記庫) ==================== -->
+    <section id="tab-notes" class="tab-panel animate-fade-in">
+      <!-- Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-sm">
+          <p class="text-xs text-navy-700/60 mb-1">總記錄數</p>
+          <p id="stat-total" class="text-2xl font-bold text-navy-900">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-sm">
+          <p class="text-xs text-navy-700/60 mb-1">已記住</p>
+          <p id="stat-mastered" class="text-2xl font-bold text-sage-600">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-sm">
+          <p class="text-xs text-navy-700/60 mb-1">單字 / 句子</p>
+          <p id="stat-split" class="text-xl font-bold text-navy-800 mt-0.5">0 / 0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-sm flex flex-col justify-between">
+          <p class="text-xs text-navy-700/60">快速複習</p>
+          <button onclick="switchTab('games')" class="mt-1 text-left text-sm font-semibold text-terracotta-500 hover:text-terracotta-600 flex items-center gap-1">
+            開始小遊戲 <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-sm mb-6 flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-700/40 text-sm"></i>
+          <input id="search-input" type="text" oninput="renderNotes()" placeholder="搜尋法文、中文意思、英文諧音或備註..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700/20 focus:border-navy-700 transition" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="filter-category" onchange="renderNotes()" class="px-3 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm font-medium text-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-700/20">
+            <option value="ALL">所有分類</option>
+          </select>
+          <select id="filter-type" onchange="renderNotes()" class="px-3 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm font-medium text-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-700/20">
+            <option value="ALL">全部類型</option>
+            <option value="word">單字</option>
+            <option value="sentence">句子</option>
+          </select>
+          <select id="filter-status" onchange="renderNotes()" class="px-3 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm font-medium text-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-700/20">
+            <option value="ALL">全部狀態</option>
+            <option value="learning">需複習</option>
+            <option value="mastered">已記住</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="notes-empty" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-cream-300">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-cream-100 text-navy-700/50 flex items-center justify-center text-2xl mb-3">
+          <i class="fa-solid fa-feather-pointed"></i>
+        </div>
+        <h3 class="text-base font-bold text-navy-900 mb-1">目前找不到符合的筆記</h3>
+        <p class="text-sm text-navy-700/60 mb-4">試著調整篩選條件，或新增一筆看 YouTube 學到的法文吧！</p>
+        <button onclick="openAddTab()" class="px-5 py-2.5 rounded-xl bg-navy-800 text-white text-sm font-semibold hover:bg-navy-900 transition shadow-sm">
+          <i class="fa-solid fa-plus mr-1.5"></i> 新增記錄
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ADD / EDIT ENTRY (新增記錄) ==================== -->
+    <section id="tab-add" class="tab-panel hidden animate-fade-in">
+      <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-cream-200 shadow-sm p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 id="form-heading" class="text-xl font-bold text-navy-900">新增法文筆記</h2>
+            <p class="text-xs text-navy-700/60 mt-0.5">記錄你從 YouTube 學到的實用單字或句子</p>
+          </div>
+          <span id="edit-mode-badge" class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-terracotta-50 text-terracotta-600 border border-terracotta-100">編輯模式</span>
+        </div>
+
+        <form id="entry-form" onsubmit="saveEntry(event)" class="space-y-5">
+          <input type="hidden" id="entry-id" />
+
+          <!-- Type Switch -->
+          <div>
+            <label class="block text-xs font-semibold text-navy-800 mb-2">類型</label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="entry-type" value="word" checked class="peer sr-only" />
+                <div class="py-2.5 px-4 rounded-xl border border-cream-200 bg-cream-50 text-center text-sm font-semibold text-navy-700 peer-checked:bg-navy-800 peer-checked:text-white peer-checked:border-navy-800 transition">
+                  <i class="fa-solid fa-font mr-1.5"></i> 單字
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="entry-type" value="sentence" class="peer sr-only" />
+                <div class="py-2.5 px-4 rounded-xl border border-cream-200 bg-cream-50 text-center text-sm font-semibold text-navy-700 peer-checked:bg-navy-800 peer-checked:text-white peer-checked:border-navy-800 transition">
+                  <i class="fa-solid fa-comment-dots mr-1.5"></i> 句子
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- French Text -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="entry-french" class="text-xs font-semibold text-navy-800">法文內容 <span class="text-terracotta-500">*</span></label>
+              <button type="button" onclick="previewFormAudio(1.0)" class="text-xs font-medium text-navy-700 hover:text-terracotta-500 flex items-center gap-1 transition">
+                <i class="fa-solid fa-volume-high"></i> 試聽發音
+              </button>
+            </div>
+            <input id="entry-french" type="text" required placeholder="例如：C'est magnifique ! 或 Boulangerie" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-200 text-base font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-700/20 focus:border-navy-700 transition" />
+            <!-- Quick French Accent Helper Buttons -->
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <span class="text-[11px] text-navy-700/50 self-center mr-1">重音符號：</span>
+              <script>
+                const accents = ['é','è','ê','ë','à','â','ç','î','ï','ô','ù','û','œ'];
+                document.write(accents.map(c => `<button type="button" onclick="insertAccent('${c}')" class="w-7 h-7 rounded-lg bg-cream-100 hover:bg-cream-200 text-navy-800 text-xs font-semibold transition">${c}</button>`).join(''));
+              </script>
+            </div>
+          </div>
+
+          <!-- Meaning -->
+          <div>
+            <label for="entry-meaning" class="block text-xs font-semibold text-navy-800 mb-1.5">中文 / 英文意思 <span class="text-terracotta-500">*</span></label>
+            <input id="entry-meaning" type="text" required placeholder="例如：太棒了！ / 麵包店 (bakery)" class="w-full px-4 py-3 rounded-xl bg-cream-50 border border-cream-200 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-700/20 focus:border-navy-700 transition" />
+          </div>
+
+          <!-- English Pronunciation Aid -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="entry-phonetic" class="text-xs font-semibold text-navy-800">英文諧音 / 拼音輔助</label>
+              <button type="button" onclick="suggestPhonetic()" class="text-xs font-medium text-sage-600 hover:text-sage-500 flex items-center gap-1 transition">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> 自動建議
+              </button>
+            </div>
+            <input id="entry-phonetic" type="text" placeholder="例如：say man-yee-feek" class="w-full px-4 py-2.5 rounded-xl bg-sage-50/70 border border-sage-100 text-sm text-navy-800 italic focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 transition" />
+            <p class="text-[11px] text-navy-700/50 mt-1">用你最習慣的英語拼音記下發音節奏，點擊右上「自動建議」可產生簡易參考。</p>
+          </div>
+
+          <!-- Category -->
+          <div>
+            <label for="entry-category" class="block text-xs font-semibold text-navy-800 mb-1.5">分類標籤</label>
+            <select id="entry-category" class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-700/20 focus:border-navy-700 transition"></select>
+          </div>
+
+          <!-- YouTube URL / Note -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="entry-youtube" class="block text-xs font-semibold text-navy-800 mb-1.5">YouTube 影片連結 (選填)</label>
+              <input id="entry-youtube" type="url" placeholder="https://youtube.com/watch?v=..." class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-700/20 focus:border-navy-700 transition" />
+            </div>
+            <div>
+              <label for="entry-note" class="block text-xs font-semibold text-navy-800 mb-1.5">備註 / 時間戳 (選填)</label>
+              <input id="entry-note" type="text" placeholder="例如：03:45 常用於驚嘆時" class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-700/20 focus:border-navy-700 transition" />
+            </div>
+          </div>
+
+          <!-- Submit Buttons -->
+          <div class="pt-3 flex items-center gap-3">
+            <button type="submit" class="flex-1 py-3 px-6 rounded-xl bg-navy-800 text-white text-sm font-semibold hover:bg-navy-900 transition shadow-sm flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check"></i> <span id="form-submit-text">儲存筆記</span>
+            </button>
+            <button type="button" onclick="resetForm(); switchTab('notes');" class="py-3 px-5 rounded-xl bg-cream-100 text-navy-800 text-sm font-semibold hover:bg-cream-200 transition">
+              取消
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MINI-GAMES (小遊戲) ==================== -->
+    <section id="tab-games" class="tab-panel hidden animate-fade-in">
+      <!-- Game Selector & Category Filter -->
+      <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-wrap gap-2">
+          <button data-game="flashcards" onclick="selectGame('flashcards')" class="game-mode-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+            <i class="fa-solid fa-clone"></i> 單字卡翻牌
+          </button>
+          <button data-game="quiz" onclick="selectGame('quiz')" class="game-mode-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+            <i class="fa-solid fa-circle-question"></i> 聽力選擇題
+          </button>
+          <button data-game="match" onclick="selectGame('match')" class="game-mode-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2">
+            <i class="fa-solid fa-puzzle-piece"></i> 配對消消樂
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-medium text-navy-700/70">練習分類：</span>
+          <select id="game-category-filter" onchange="restartCurrentGame()" class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm font-medium text-navy-800 focus:outline-none">
+            <option value="ALL">全部</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Not enough data message -->
+      <div id="game-empty" class="hidden text-center py-14 bg-white rounded-3xl border border-dashed border-cream-300">
+        <p class="text-base font-bold text-navy-900 mb-1">這個分類的筆記數量不足以開始遊戲</p>
+        <p class="text-sm text-navy-700/60 mb-4">請選擇「全部」分類，或先新增幾筆單字與句子吧！</p>
+        <button onclick="openAddTab()" class="px-4 py-2 rounded-xl bg-navy-800 text-white text-sm font-semibold">去新增筆記</button>
+      </div>
+
+      <!-- GAME 1: FLASHCARDS -->
+      <div id="game-flashcards" class="game-panel max-w-xl mx-auto">
+        <div class="flex items-center justify-between text-xs font-semibold text-navy-700/70 mb-3 px-1">
+          <span id="fc-progress">第 1 / 1 張</span>
+          <span id="fc-status-pill" class="px-2.5 py-0.5 rounded-full bg-cream-100 text-navy-700">點擊卡片翻面</span>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div class="perspective-1000 w-full h-72 sm:h-80 cursor-pointer mb-5" onclick="flipFlashcard()">
+          <div id="fc-inner" class="relative w-full h-full transform-style-3d">
+            <!-- Front -->
+            <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border border-cream-200 shadow-md p-6 flex flex-col items-center justify-center text-center">
+              <span id="fc-front-cat" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-cream-100 text-navy-700 mb-4">分類</span>
+              <h3 id="fc-front-text" class="font-serif text-3xl sm:text-4xl font-bold text-navy-900 leading-snug mb-4">Bonjour</h3>
+              <div class="flex items-center gap-2" onclick="event.stopPropagation()">
+                <button onclick="playCurrentFlashcard(1.0)" class="px-3.5 py-1.5 rounded-full bg-navy-800 text-white text-xs font-medium hover:bg-navy-900 transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-volume-high"></i> 正常發音
+                </button>
+                <button onclick="playCurrentFlashcard(0.7)" class="px-3.5 py-1.5 rounded-full bg-cream-100 text-navy-800 text-xs font-medium hover:bg-cream-200 transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-turtle"></i> 慢速 0.7x
+                </button>
+              </div>
+              <p class="text-[11px] text-navy-700/40 absolute bottom-4">點擊卡片查看中文意思與英文諧音</p>
+            </div>
+            <!-- Back -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-navy-900 text-cream-50 rounded-3xl shadow-md p-6 flex flex-col items-center justify-center text-center">
+              <p class="text-xs text-cream-200/70 mb-2">意思</p>
+              <h3 id="fc-back-meaning" class="text-2xl sm:text-3xl font-bold mb-4">你好</h3>
+              <div class="px-4 py-2 rounded-2xl bg-white/10 border border-white/15 mb-3">
+                <p class="text-[11px] text-cream-200/70 mb-0.5">英文諧音輔助</p>
+                <p id="fc-back-phonetic" class="text-sm font-medium italic text-cream-100">bohn-zhoor</p>
+              </div>
+              <p id="fc-back-note" class="text-xs text-cream-200/70 max-w-sm"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Controls -->
+        <div class="flex items-center justify-between gap-3">
+          <button onclick="prevFlashcard()" class="px-4 py-3 rounded-xl bg-white border border-cream-200 text-navy-800 text-sm font-semibold hover:bg-cream-100 transition">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button onclick="markFlashcard('learning')" class="flex-1 py-3 rounded-xl bg-terracotta-50 text-terracotta-600 border border-terracotta-100 text-sm font-semibold hover:bg-terracotta-100 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-rotate-right"></i> 再複習
+          </button>
+          <button onclick="markFlashcard('mastered')" class="flex-1 py-3 rounded-xl bg-sage-500 text-white text-sm font-semibold hover:bg-sage-600 transition shadow-sm flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-check"></i> 記住了
+          </button>
+          <button onclick="nextFlashcard()" class="px-4 py-3 rounded-xl bg-white border border-cream-200 text-navy-800 text-sm font-semibold hover:bg-cream-100 transition">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 2: MULTIPLE CHOICE QUIZ -->
+      <div id="game-quiz" class="game-panel hidden max-w-xl mx-auto">
+        <div class="bg-white rounded-3xl border border-cream-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-6 pb-4 border-b border-cream-100">
+            <div class="flex items-center gap-4">
+              <div>
+                <p class="text-[11px] text-navy-700/60">得分</p>
+                <p id="quiz-score" class="text-lg font-bold text-navy-900">0</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-navy-700/60">連勝</p>
+                <p id="quiz-streak" class="text-lg font-bold text-terracotta-500">0 🔥</p>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-medium text-navy-700 cursor-pointer">
+              <input id="quiz-show-phonetic" type="checkbox" onchange="toggleQuizPhonetic()" class="rounded text-sage-500 focus:ring-0" />
+              顯示英文諧音提示
+            </label>
+          </div>
+
+          <div class="text-center mb-6">
+            <span id="quiz-category-badge" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-cream-100 text-navy-700">分類</span>
+            <h3 id="quiz-question" class="font-serif text-3xl font-bold text-navy-900 mt-3 mb-2">...</h3>
+            <p id="quiz-phonetic-hint" class="hidden text-sm italic text-sage-600 mb-3"></p>
+            <div class="flex justify-center gap-2 mt-2">
+              <button onclick="playQuizAudio(1.0)" class="px-3 py-1.5 rounded-full bg-navy-800 text-white text-xs font-medium hover:bg-navy-900 transition">
+                <i class="fa-solid fa-volume-high mr-1"></i> 播音
+              </button>
+              <button onclick="playQuizAudio(0.7)" class="px-3 py-1.5 rounded-full bg-cream-100 text-navy-800 text-xs font-medium hover:bg-cream-200 transition">
+                慢速 0.7x
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+
+          <div id="quiz-feedback" class="hidden mt-5 p-4 rounded-2xl text-sm font-medium flex items-center justify-between">
+            <span id="quiz-feedback-text"></span>
+            <button onclick="nextQuizQuestion()" class="px-4 py-1.5 rounded-xl bg-navy-800 text-white text-xs font-semibold hover:bg-navy-900 transition">下一題</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME 3: MATCHING GAME -->
+      <div id="game-match" class="game-panel hidden max-w-3xl mx-auto">
+        <div class="flex items-center justify-between bg-white rounded-2xl px-5 py-3 border border-cream-200 shadow-sm mb-4">
+          <div class="flex items-center gap-5 text-sm font-semibold text-navy-800">
+            <span><i class="fa-regular fa-clock text-terracotta-500 mr-1.5"></i><span id="match-timer">0</span> 秒</span>
+            <span><i class="fa-solid fa-hand-pointer text-sage-600 mr-1.5"></i><span id="match-moves">0</span> 步</span>
+          </div>
+          <button onclick="initMatchGame()" class="px-3.5 py-1.5 rounded-xl bg-cream-100 text-navy-800 text-xs font-semibold hover:bg-cream-200 transition">
+            <i class="fa-solid fa-rotate-right mr-1"></i> 重新洗牌
+          </button>
+        </div>
+
+        <div id="match-board" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+
+        <div id="match-complete" class="hidden mt-6 bg-sage-50 border border-sage-200 rounded-3xl p-6 text-center animate-fade-in">
+          <div class="text-4xl mb-2">🎉</div>
+          <h3 class="text-xl font-bold text-navy-900 mb-1">Très bien ! 全部配對成功！</h3>
+          <p id="match-complete-stats" class="text-sm text-navy-700/80 mb-4"></p>
+          <button onclick="initMatchGame()" class="px-5 py-2.5 rounded-xl bg-sage-500 text-white text-sm font-semibold hover:bg-sage-600 transition shadow-sm">
+            再玩一局
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CATEGORIES & BACKUP (分類管理) ==================== -->
+    <section id="tab-categories" class="tab-panel hidden animate-fade-in">
+      <div class="max-w-2xl mx-auto space-y-6">
+        <div class="bg-white rounded-3xl border border-cream-200 shadow-sm p-6">
+          <h2 class="text-lg font-bold text-navy-900 mb-1">管理分類標籤</h2>
+          <p class="text-xs text-navy-700/60 mb-5">建立屬於你自己的 YouTube 學習分類（例如：Vlog、法國美食、旅遊會話）</p>
+
+          <form onsubmit="addCategory(event)" class="flex gap-2 mb-6">
+            <input id="new-category-input" type="text" required placeholder="輸入新分類名稱..." class="flex-1 px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700/20" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-800 text-white text-sm font-semibold hover:bg-navy-900 transition whitespace-nowrap">
+              <i class="fa-solid fa-plus mr-1"></i> 新增
+            </button>
+          </form>
+
+          <div id="categories-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Backup Panel (Especially helpful on mobile) -->
+        <div class="bg-white rounded-3xl border border-cream-200 shadow-sm p-6">
+          <h2 class="text-lg font-bold text-navy-900 mb-1">資料備份與還原</h2>
+          <p class="text-xs text-navy-700/60 mb-4">所有筆記皆自動儲存在你的瀏覽器中，建議定期匯出 JSON 檔案保存。</p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="exportData()" class="px-4 py-2.5 rounded-xl bg-cream-100 text-navy-800 text-sm font-semibold hover:bg-cream-200 transition flex items-center gap-2">
+              <i class="fa-solid fa-download"></i> 匯出筆記 (.json)
+            </button>
+            <label class="px-4 py-2.5 rounded-xl bg-cream-100 text-navy-800 text-sm font-semibold hover:bg-cream-200 transition flex items-center gap-2 cursor-pointer">
+              <i class="fa-solid fa-upload"></i> 匯入備份檔
+              <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+            </label>
+            <button onclick="confirmResetStarter()" class="px-4 py-2.5 rounded-xl bg-terracotta-50 text-terracotta-600 text-sm font-semibold hover:bg-terracotta-100 transition flex items-center gap-2">
+              <i class="fa-solid fa-rotate-left"></i> 還原預設範例
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-6 text-center text-xs text-navy-700/50 border-t border-cream-200/70">
+    BonjourNotes · 專為 YouTube 法文自學者設計
+  </footer>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY_ENTRIES = 'bonjournotes_entries_v1';
+    const STORAGE_KEY_CATEGORIES = 'bonjournotes_categories_v1';
+
+    const DEFAULT_CATEGORIES = ['日常用語', '旅遊', '美食', '電影/YouTube', '文法句型', '商業/學術'];
+
+    const STARTER_ENTRIES = [
+      {
+        id: 'seed-1',
+        type: 'sentence',
+        french: "C'est magnifique !",
+        meaning: '太棒了！ / 真壯觀！',
+        phonetic: 'say man-yee-feek',
+        category: '電影/YouTube',
+        youtubeUrl: '',
+        note: 'YouTube 旅遊 vlog 超常用驚嘆句',
+        status: 'learning',
+        createdAt: Date.now() - 80000
+      },
+      {
+        id: 'seed-2',
+        type: 'word',
+        french: 'Boulangerie',
+        meaning: '麵包店',
+        phonetic: 'boo-lawn-zhuh-ree',
+        category: '美食',
+        youtubeUrl: '',
+        note: '街角買可頌與長棍麵包的地方',
+        status: 'mastered',
+        createdAt: Date.now() - 70000
+      },
+      {
+        id: 'seed-3',
+        type: 'sentence',
+        french: "Qu'est-ce que c'est ?",
+        meaning: '這是什麼？',
+        phonetic: 'kess-kuh say',
+        category: '日常用語',
+        youtubeUrl: '',
+        note: '口語常連讀得非常快',
+        status: 'learning',
+        createdAt: Date.now() - 60000
+      },
+      {
+        id: 'seed-4',
+        type: 'word',
+        french: 'Merci beaucoup',
+        meaning: '非常感謝',
+        phonetic: 'mehr-see boh-koo',
+        category: '日常用語',
+        youtubeUrl: '',
+        note: '比單說 Merci 更有禮貌',
+        status: 'mastered',
+        createdAt: Date.now() - 50000
+      },
+      {
+        id: 'seed-5',
+        type: 'sentence',
+        french: "L'addition, s'il vous plaît.",
+        meaning: '麻煩結帳。',
+        phonetic: 'lah-dee-syohn, seel voo pleh',
+        category: '旅遊',
+        youtubeUrl: '',
+        note: '在法國餐廳用完餐必學',
+        status: 'learning',
+        createdAt: Date.now() - 40000
+      },
+      {
+        id: 'seed-6',
+        type: 'word',
+        french: 'Croissant',
+        meaning: '可頌麵包',
+        phonetic: 'kwah-sahn',
+        category: '美食',
+        youtubeUrl: '',
+        note: '注意結尾 t 不發音',
+        status: 'learning',
+        createdAt: Date.now() - 30000
+      },
+      {
+        id: 'seed-7',
+        type: 'sentence',
+        french: 'Je ne comprends pas.',
+        meaning: '我聽不懂 / 我不明白。',
+        phonetic: 'zhuh nuh kom-prahn pah',
+        category: '文法句型',
+        youtubeUrl: '',
+        note: 'ne ... pas 為否定句型',
+        status: 'learning',
+        createdAt: Date.now() - 20000
+      },
+      {
+        id: 'seed-8',
+        type: 'word',
+        french: 'Enchanté',
+        meaning: '幸會 / 很高興認識你',
+        phonetic: 'ahn-shahn-tay',
+        category: '日常用語',
+        youtubeUrl: '',
+        note: '女性書寫時加 e：Enchantée',
+        status: 'learning',
+        createdAt: Date.now() - 10000
+      }
+    ];
+
+    let entries = [];
+    let categories = [];
+    let currentTab = 'notes';
+    let currentGame = 'flashcards';
+
+    // Flashcard state
+    let fcDeck = [];
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    // Quiz state
+    let quizDeck = [];
+    let quizCurrent = null;
+    let quizScore = 0;
+    let quizStreak = 0;
+    let quizAnswered = false;
+
+    // Match game state
+    let matchSelected = [];
+    let matchMatchedCount = 0;
+    let matchTotalPairs = 0;
+    let matchMoves = 0;
+    let matchTimer = 0;
+    let matchInterval = null;
+    let matchLock = false;
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      populateCategorySelects();
+      renderNotes();
+      renderCategories();
+      switchTab('notes');
+      selectGame('flashcards');
+    });
+
+    function loadData() {
+      try {
+        const savedCats = localStorage.getItem(STORAGE_KEY_CATEGORIES);
+        categories = savedCats ? JSON.parse(savedCats) : [...DEFAULT_CATEGORIES];
+
+        const savedEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
+        if (savedEntries) {
+          entries = JSON.parse(savedEntries);
+        } else {
+          entries = [...STARTER_ENTRIES];
+          saveData();
+        }
+      } catch (e) {
+        categories = [...DEFAULT_CATEGORIES];
+        entries = [...STARTER_ENTRIES];
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
+      localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+    }
+
+    // ==================== UI HELPERS ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-sage-600 text-white',
+        error: 'bg-terracotta-600 text-white',
+        info: 'bg-navy-800 text-white'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto animate-fade-in`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function customConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // ==================== SPEECH SYNTHESIS (FRENCH) ====================
+    function speakFrench(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音播放功能', 'error');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'fr-FR';
+      utter.rate = rate;
+
+      const voices = window.speechSynthesis.getVoices();
+      const frVoice = voices.find(v => v.lang.startsWith('fr'));
+      if (frVoice) utter.voice = frVoice;
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-navy-800 text-white shadow-sm';
+        } else {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-navy-700 hover:bg-cream-100';
+        }
+      });
+
+      if (tabName === 'games') {
+        restartCurrentGame();
+      } else {
+        stopMatchTimer();
+      }
+      if (tabName === 'notes') renderNotes();
+      if (tabName === 'categories') renderCategories();
+    }
+
+    function openAddTab() {
+      resetForm();
+      switchTab('add');
+      document.getElementById('entry-french').focus();
+    }
+
+    // ==================== NOTES LIBRARY ====================
+    function populateCategorySelects() {
+      const filterCat = document.getElementById('filter-category');
+      const entryCat = document.getElementById('entry-category');
+      const gameCat = document.getElementById('game-category-filter');
+
+      const prevFilter = filterCat.value;
+      const prevGame = gameCat.value;
+
+      filterCat.innerHTML = `<option value="ALL">所有分類</option>` + categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      gameCat.innerHTML = `<option value="ALL">全部</option>` + categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      entryCat.innerHTML = categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      if (categories.includes(prevFilter)) filterCat.value = prevFilter;
+      if (categories.includes(prevGame)) gameCat.value = prevGame;
+    }
+
+    function renderNotes() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const cat = document.getElementById('filter-category').value;
+      const type = document.getElementById('filter-type').value;
+      const status = document.getElementById('filter-status').value;
+
+      // Update stats
+      const total = entries.length;
+      const mastered = entries.filter(e => e.status === 'mastered').length;
+      const words = entries.filter(e => e.type === 'word').length;
+      const sentences = entries.filter(e => e.type === 'sentence').length;
+
+      document.getElementById('nav-count-badge').textContent = total;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-mastered').textContent = mastered;
+      document.getElementById('stat-split').textContent = `${words} / ${sentences}`;
+
+      const filtered = entries.filter(item => {
+        if (cat !== 'ALL' && item.category !== cat) return false;
+        if (type !== 'ALL' && item.type !== type) return false;
+        if (status !== 'ALL' && item.status !== status) return false;
+        if (query) {
+          const hay = `${item.french} ${item.meaning} ${item.phonetic || ''} ${item.note || ''} ${item.category}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const grid = document.getElementById('notes-grid');
+      const empty = document.getElementById('notes-empty');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const isMastered = item.status === 'mastered';
+        const safeFrench = escapeHtml(item.french).replace(/'/g, "\\'");
+        return `
+          <article class="bg-white rounded-2xl border border-cream-200 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cream-100 text-navy-700">${escapeHtml(item.category)}</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${item.type === 'word' ? 'bg-navy-700/10 text-navy-800' : 'bg-terracotta-50 text-terracotta-600'}">${item.type === 'word' ? '單字' : '句子'}</span>
+                </div>
+                <button onclick="toggleStatus('${item.id}')" title="${isMastered ? '標記為需複習' : '標記為已記住'}" class="text-xs font-semibold px-2.5 py-1 rounded-full transition ${isMastered ? 'bg-sage-50 text-sage-600 border border-sage-200' : 'bg-cream-50 text-navy-700/50 border border-cream-200 hover:text-sage-600'}">
+                  <i class="fa-solid ${isMastered ? 'fa-check-circle' : 'fa-circle'} mr-1"></i>${isMastered ? '已記住' : '複習中'}
+                </button>
+              </div>
+
+              <h3 class="font-serif text-xl font-bold text-navy-900 leading-snug mb-1">${escapeHtml(item.french)}</h3>
+              <p class="text-sm font-medium text-navy-800 mb-2.5">${escapeHtml(item.meaning)}</p>
+
+              ${item.phonetic ? `
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-100 text-xs text-sage-600 italic mb-3">
+                  <i class="fa-solid fa-ear-listen text-[10px]"></i> ${escapeHtml(item.phonetic)}
+                </div>
+              ` : ''}
+
+              ${(item.note || item.youtubeUrl) ? `
+                <div class="text-xs text-navy-700/70 bg-cream-50 rounded-xl p-2.5 mb-3 space-y-1">
+                  ${item.note ? `<p><i class="fa-regular fa-note-sticky mr-1 text-navy-700/40"></i>${escapeHtml(item.note)}</p>` : ''}
+                  ${item.youtubeUrl ? `<a href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-terracotta-600 hover:underline font-medium"><i class="fa-brands fa-youtube"></i> 開啟原影片</a>` : ''}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-cream-100 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button onclick="speakFrench('${safeFrench}', 1.0)" class="px-3 py-1.5 rounded-lg bg-navy-800 text-white text-xs font-medium hover:bg-navy-900 transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-volume-high"></i> 1.0x
+                </button>
+                <button onclick="speakFrench('${safeFrench}', 0.7)" class="px-2.5 py-1.5 rounded-lg bg-cream-100 text-navy-800 text-xs font-medium hover:bg-cream-200 transition">
+                  0.7x
+                </button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="editEntry('${item.id}')" title="編輯" class="w-8 h-8 rounded-lg text-navy-700/60 hover:bg-cream-100 hover:text-navy-900 transition flex items-center justify-center">
+                  <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button onclick="deleteEntry('${item.id}')" title="刪除" class="w-8 h-8 rounded-lg text-navy-700/60 hover:bg-terracotta-50 hover:text-terracotta-600 transition flex items-center justify-center">
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleStatus(id) {
+      const item = entries.find(e => e.id === id);
+      if (!item) return;
+      item.status = item.status === 'mastered' ? 'learning' : 'mastered';
+      saveData();
+      renderNotes();
+      showToast(item.status === 'mastered' ? '已標記為「記住了」' : '已移回「需複習」', 'success');
+    }
+
+    function deleteEntry(id) {
+      const item = entries.find(e => e.id === id);
+      if (!item) return;
+      customConfirm('刪除筆記', `確定要刪除「${item.french}」嗎？此動作無法復原。`, () => {
+        entries = entries.filter(e => e.id !== id);
+        saveData();
+        renderNotes();
+        showToast('已刪除筆記', 'info');
+      });
+    }
+
+    // ==================== ADD / EDIT FORM ====================
+    function insertAccent(char) {
+      const input = document.getElementById('entry-french');
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const val = input.value;
+      input.value = val.slice(0, start) + char + val.slice(end);
+      input.focus();
+      input.setSelectionRange(start + char.length, start + char.length);
+    }
+
+    function previewFormAudio(rate) {
+      const text = document.getElementById('entry-french').value.trim();
+      if (!text) {
+        showToast('請先輸入法文內容再試聽', 'info');
+        return;
+      }
+      speakFrench(text, rate);
+    }
+
+    // Lightweight offline English-phonetic rough helper
+    function suggestPhonetic() {
+      const raw = document.getElementById('entry-french').value.trim();
+      if (!raw) {
+        showToast('請先輸入法文內容', 'info');
+        return;
+      }
+      let s = raw.toLowerCase()
+        .replace(/eau/g, 'oh')
+        .replace(/au/g, 'oh')
+        .replace(/oi/g, 'wah')
+        .replace(/ou/g, 'oo')
+        .replace(/ch/g, 'sh')
+        .replace(/gn/g, 'ny')
+        .replace(/qu/g, 'k')
+        .replace(/ç/g, 's')
+        .replace(/é/g, 'ay')
+        .replace(/è|ê|ë/g, 'eh')
+        .replace(/an|en/g, 'ahn')
+        .replace(/on/g, 'ohn')
+        .replace(/in|ain/g, 'ahn')
+        .replace(/([a-z])(s|t|d|p|x)\b/g, '$1')
+        .replace(/[.,!?]/g, '')
+        .trim();
+      document.getElementById('entry-phonetic').value = s;
+      showToast('已產生簡易諧音參考，建議搭配語音微調！', 'info');
+    }
+
+    function resetForm() {
+      document.getElementById('entry-form').reset();
+      document.getElementById('entry-id').value = '';
+      document.getElementById('form-heading').textContent = '新增法文筆記';
+      document.getElementById('form-submit-text').textContent = '儲存筆記';
+      document.getElementById('edit-mode-badge').classList.add('hidden');
+    }
+
+    function editEntry(id) {
+      const item = entries.find(e => e.id === id);
+      if (!item) return;
+      document.getElementById('entry-id').value = item.id;
+      document.getElementById('entry-french').value = item.french;
+      document.getElementById('entry-meaning').value = item.meaning;
+      document.getElementById('entry-phonetic').value = item.phonetic || '';
+      document.getElementById('entry-category').value = item.category;
+      document.getElementById('entry-youtube').value = item.youtubeUrl || '';
+      document.getElementById('entry-note').value = item.note || '';
+      document.querySelector(`input[name="entry-type"][value="${item.type}"]`).checked = true;
+
+      document.getElementById('form-heading').textContent = '編輯法文筆記';
+      document.getElementById('form-submit-text').textContent = '更新筆記';
+      document.getElementById('edit-mode-badge').classList.remove('hidden');
+      switchTab('add');
+    }
+
+    function saveEntry(e) {
+      e.preventDefault();
+      const id = document.getElementById('entry-id').value;
+      const type = document.querySelector('input[name="entry-type"]:checked').value;
+      const french = document.getElementById('entry-french').value.trim();
+      const meaning = document.getElementById('entry-meaning').value.trim();
+      const phonetic = document.getElementById('entry-phonetic').value.trim();
+      const category = document.getElementById('entry-category').value;
+      const youtubeUrl = document.getElementById('entry-youtube').value.trim();
+      const note = document.getElementById('entry-note').value.trim();
+
+      if (id) {
+        const idx = entries.findIndex(x => x.id === id);
+        if (idx !== -1) {
+          entries[idx] = { ...entries[idx], type, french, meaning, phonetic, category, youtubeUrl, note };
+          showToast('筆記已更新！', 'success');
+        }
+      } else {
+        entries.unshift({
+          id: 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          type, french, meaning, phonetic, category, youtubeUrl, note,
+          status: 'learning',
+          createdAt: Date.now()
+        });
+        showToast('已成功新增至筆記庫！', 'success');
+      }
+
+      saveData();
+      resetForm();
+      switchTab('notes');
+    }
+
+    // ==================== CATEGORIES MANAGEMENT ====================
+    function renderCategories() {
+      const list = document.getElementById('categories-list');
+      list.innerHTML = categories.map(cat => {
+        const count = entries.filter(e => e.category === cat).length;
+        return `
+          <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-cream-50 border border-cream-200">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-tag text-navy-700/50 text-xs"></i>
+              <span class="text-sm font-semibold text-navy-900">${escapeHtml(cat)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-white text-navy-700/70 border border-cream-200">${count} 筆</span>
+            </div>
+            <button onclick="deleteCategory('${escapeHtml(cat).replace(/'/g, "\\'")}')" class="text-xs font-medium text-navy-700/50 hover:text-terracotta-600 transition px-2 py-1">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCategory(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-category-input');
+      const name = input.value.trim();
+      if (!name) return;
+      if (categories.includes(name)) {
+        showToast('此分類已經存在', 'info');
+        return;
+      }
+      categories.push(name);
+      saveData();
+      populateCategorySelects();
+      renderCategories();
+      input.value = '';
+      showToast(`已新增分類「${name}」`, 'success');
+    }
+
+    function deleteCategory(name) {
+      if (categories.length <= 1) {
+        showToast('至少需要保留一個分類', 'error');
+        return;
+      }
+      const fallback = categories.find(c => c !== name);
+      const count = entries.filter(e => e.category === name).length;
+      const msg = count > 0
+        ? `此分類底下有 ${count} 筆筆記，刪除後將會自動移至「${fallback}」。確定要刪除嗎？`
+        : `確定要刪除分類「${name}」嗎？`;
+      customConfirm('刪除分類', msg, () => {
+        entries.forEach(e => { if (e.category === name) e.category = fallback; });
+        categories = categories.filter(c => c !== name);
+        saveData();
+        populateCategorySelects();
+        renderCategories();
+        renderNotes();
+        showToast('已刪除分類', 'info');
+      });
+    }
+
+    // ==================== BACKUP EXPORT / IMPORT ====================
+    function exportData() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), categories, entries };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bonjournotes-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔', 'success');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.entries)) throw new Error('Invalid format');
+          categories = Array.isArray(data.categories) && data.categories.length ? data.categories : [...DEFAULT_CATEGORIES];
+          entries = data.entries;
+          saveData();
+          populateCategorySelects();
+          renderNotes();
+          renderCategories();
+          showToast(`成功匯入 ${entries.length} 筆筆記！`, 'success');
+        } catch (err) {
+          showToast('匯入失敗，請確認檔案格式是否正確', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetStarter() {
+      customConfirm('還原預設範例', '這將會用內建的 8 筆範例筆記覆蓋目前所有資料，確定要繼續嗎？', () => {
+        categories = [...DEFAULT_CATEGORIES];
+        entries = [...STARTER_ENTRIES];
+        saveData();
+        populateCategorySelects();
+        renderNotes();
+        renderCategories();
+        showToast('已還原預設範例筆記', 'success');
+      });
+    }
+
+    // ==================== MINI-GAMES ====================
+    function getFilteredGamePool() {
+      const cat = document.getElementById('game-category-filter').value;
+      const pool = cat === 'ALL' ? [...entries] : entries.filter(e => e.category === cat);
+      return pool;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function selectGame(mode) {
+      currentGame = mode;
+      document.querySelectorAll('.game-mode-btn').forEach(btn => {
+        if (btn.dataset.game === mode) {
+          btn.className = 'game-mode-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-terracotta-500 text-white shadow-sm';
+        } else {
+          btn.className = 'game-mode-btn px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-cream-50 text-navy-700 hover:bg-cream-100';
+        }
+      });
+      restartCurrentGame();
+    }
+
+    function restartCurrentGame() {
+      stopMatchTimer();
+      const pool = getFilteredGamePool();
+      const emptyEl = document.getElementById('game-empty');
+      document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+
+      const minNeeded = currentGame === 'quiz' ? 2 : currentGame === 'match' ? 2 : 1;
+      if (pool.length < minNeeded) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      document.getElementById(`game-${currentGame}`).classList.remove('hidden');
+
+      if (currentGame === 'flashcards') initFlashcards(pool);
+      if (currentGame === 'quiz') initQuiz(pool);
+      if (currentGame === 'match') initMatchGame();
+    }
+
+    // ---- GAME 1: FLASHCARDS ----
+    function initFlashcards(pool) {
+      fcDeck = shuffle(pool);
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      fcFlipped = false;
+      document.getElementById('fc-inner').classList.remove('rotate-y-180');
+      const card = fcDeck[fcIndex];
+      document.getElementById('fc-progress').textContent = `第 ${fcIndex + 1} / ${fcDeck.length} 張`;
+      document.getElementById('fc-front-cat').textContent = card.category;
+      document.getElementById('fc-front-text').textContent = card.french;
+      document.getElementById('fc-back-meaning').textContent = card.meaning;
+      document.getElementById('fc-back-phonetic').textContent = card.phonetic || '（無諧音筆記）';
+      document.getElementById('fc-back-note').textContent = card.note || '';
+      document.getElementById('fc-status-pill').textContent = card.status === 'mastered' ? '✓ 已記住' : '複習中';
+    }
+
+    function flipFlashcard() {
+      fcFlipped = !fcFlipped;
+      document.getElementById('fc-inner').classList.toggle('rotate-y-180', fcFlipped);
+    }
+
+    function playCurrentFlashcard(rate) {
+      if (!fcDeck[fcIndex]) return;
+      speakFrench(fcDeck[fcIndex].french, rate);
+    }
+
+    function prevFlashcard() {
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    function markFlashcard(status) {
+      const card = fcDeck[fcIndex];
+      const real = entries.find(e => e.id === card.id);
+      if (real) {
+        real.status = status;
+        card.status = status;
+        saveData();
+      }
+      showToast(status === 'mastered' ? '太棒了！已標記為記住了' : '沒關係，待會再複習！', status === 'mastered' ? 'success' : 'info');
+      nextFlashcard();
+    }
+
+    // ---- GAME 2: QUIZ ----
+    function initQuiz(pool) {
+      quizDeck = shuffle(pool);
+      quizScore = 0;
+      quizStreak = 0;
+      document.getElementById('quiz-score').textContent = '0';
+      document.getElementById('quiz-streak').textContent = '0 🔥';
+      nextQuizQuestion();
+    }
+
+    function nextQuizQuestion() {
+      const pool = getFilteredGamePool();
+      if (pool.length < 2) return;
+      quizAnswered = false;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+
+      quizCurrent = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('quiz-category-badge').textContent = quizCurrent.category;
+      document.getElementById('quiz-question').textContent = quizCurrent.french;
+      document.getElementById('quiz-phonetic-hint').textContent = quizCurrent.phonetic || '';
+      toggleQuizPhonetic();
+
+      const distractors = shuffle(pool.filter(e => e.id !== quizCurrent.id)).slice(0, 3);
+      const options = shuffle([quizCurrent, ...distractors]);
+
+      const optContainer = document.getElementById('quiz-options');
+      optContainer.innerHTML = options.map(opt => `
+        <button data-id="${opt.id}" onclick="answerQuiz('${opt.id}')" class="quiz-opt-btn w-full text-left px-5 py-3.5 rounded-2xl border border-cream-200 bg-cream-50 hover:bg-cream-100 text-sm font-semibold text-navy-900 transition">
+          ${escapeHtml(opt.meaning)}
+        </button>
+      `).join('');
+    }
+
+    function toggleQuizPhonetic() {
+      const show = document.getElementById('quiz-show-phonetic').checked;
+      const hint = document.getElementById('quiz-phonetic-hint');
+      if (show && quizCurrent && quizCurrent.phonetic) {
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+    }
+
+    function playQuizAudio(rate) {
+      if (quizCurrent) speakFrench(quizCurrent.french, rate);
+    }
+
+    function answerQuiz(chosenId) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const correct = chosenId === quizCurrent.id;
+
+      document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.id === quizCurrent.id) {
+          btn.className = 'quiz-opt-btn w-full text-left px-5 py-3.5 rounded-2xl border border-sage-500 bg-sage-50 text-sm font-bold text-sage-600';
+        } else if (btn.dataset.id === chosenId && !correct) {
+          btn.className = 'quiz-opt-btn w-full text-left px-5 py-3.5 rounded-2xl border border-terracotta-500 bg-terracotta-50 text-sm font-bold text-terracotta-600';
+        } else {
+          btn.className = 'quiz-opt-btn w-full text-left px-5 py-3.5 rounded-2xl border border-cream-100 bg-white text-sm text-navy-700/40';
+        }
+      });
+
+      const fb = document.getElementById('quiz-feedback');
+      const fbText = document.getElementById('quiz-feedback-text');
+      fb.classList.remove('hidden');
+
+      if (correct) {
+        quizScore += 10;
+        quizStreak += 1;
+        fb.className = 'mt-5 p-4 rounded-2xl text-sm font-medium flex items-center justify-between bg-sage-50 text-sage-600 border border-sage-200';
+        fbText.textContent = 'Très bien ! 答對了！';
+      } else {
+        quizStreak = 0;
+        fb.className = 'mt-5 p-4 rounded-2xl text-sm font-medium flex items-center justify-between bg-terracotta-50 text-terracotta-600 border border-terracotta-100';
+        fbText.textContent = `可惜答錯了，正確意思是「${quizCurrent.meaning}」`;
+      }
+      document.getElementById('quiz-score').textContent = quizScore;
+      document.getElementById('quiz-streak').textContent = `${quizStreak} 🔥`;
+    }
+
+    // ---- GAME 3: MATCHING ----
+    function stopMatchTimer() {
+      if (matchInterval) {
+        clearInterval(matchInterval);
+        matchInterval = null;
+      }
+    }
+
+    function initMatchGame() {
+      stopMatchTimer();
+      const pool = shuffle(getFilteredGamePool()).slice(0, 6);
+      matchTotalPairs = pool.length;
+      matchMatchedCount = 0;
+      matchMoves = 0;
+      matchTimer = 0;
+      matchSelected = [];
+      matchLock = false;
+
+      document.getElementById('match-moves').textContent = '0';
+      document.getElementById('match-timer').textContent = '0';
+      document.getElementById('match-complete').classList.add('hidden');
+
+      let cards = [];
+      pool.forEach(item => {
+        cards.push({ pairId: item.id, side: 'fr', text: item.french });
+        cards.push({ pairId: item.id, side: 'zh', text: item.meaning });
+      });
+      cards = shuffle(cards);
+
+      const board = document.getElementById('match-board');
+      board.innerHTML = cards.map((c, idx) => `
+        <button data-idx="${idx}" data-pair="${c.pairId}" data-side="${c.side}" onclick="handleMatchClick(this)" class="match-card min-h-[88px] p-3 rounded-2xl border-2 border-cream-200 bg-white hover:border-navy-700/40 text-center flex items-center justify-center transition shadow-sm ${c.side === 'fr' ? 'font-serif font-bold text-navy-900 text-base' : 'font-sans font-medium text-navy-800 text-sm'}">
+          ${escapeHtml(c.text)}
+        </button>
+      `).join('');
+
+      matchInterval = setInterval(() => {
+        matchTimer++;
+        document.getElementById('match-timer').textContent = matchTimer;
+      }, 1000);
+    }
+
+    function handleMatchClick(btn) {
+      if (matchLock || btn.classList.contains('matched') || matchSelected.includes(btn)) return;
+
+      if (btn.dataset.side === 'fr') speakFrench(btn.textContent.trim(), 1.0);
+
+      btn.classList.add('border-navy-800', 'bg-cream-100', 'scale-[0.98]');
+      matchSelected.push(btn);
+
+      if (matchSelected.length === 2) {
+        matchMoves++;
+        document.getElementById('match-moves').textContent = matchMoves;
+        const [a, b] = matchSelected;
+
+        if (a.dataset.pair === b.dataset.pair && a.dataset.side !== b.dataset.side) {
+          a.classList.add('matched', 'border-sage-500', 'bg-sage-50', 'text-sage-600', 'opacity-70');
+          b.classList.add('matched', 'border-sage-500', 'bg-sage-50', 'text-sage-600', 'opacity-70');
+          a.classList.remove('border-navy-800', 'bg-cream-100');
+          b.classList.remove('border-navy-800', 'bg-cream-100');
+          matchSelected = [];
+          matchMatchedCount++;
+
+          if (matchMatchedCount === matchTotalPairs) {
+            stopMatchTimer();
+            document.getElementById('match-complete-stats').textContent = `你花了 ${matchTimer} 秒、${matchMoves} 步完成全部配對！`;
+            document.getElementById('match-complete').classList.remove('hidden');
+          }
+        } else {
+          matchLock = true;
+          a.classList.add('border-terracotta-500', 'bg-terracotta-50');
+          b.classList.add('border-terracotta-500', 'bg-terracotta-50');
+          setTimeout(() => {
+            [a, b].forEach(el => {
+              el.classList.remove('border-navy-800', 'bg-cream-100', 'border-terracotta-500', 'bg-terracotta-50', 'scale-[0.98]');
+            });
+            matchSelected = [];
+            matchLock = false;
+          }, 550);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
